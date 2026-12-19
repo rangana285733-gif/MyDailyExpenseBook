@@ -1,0 +1,16 @@
+BUILD THE APK USING ONLY YOUR ANDROID PHONE (GitHub Actions)
+
+This package includes a GitHub Actions workflow that builds the APK in the cloud. You do not need Android Studio on your phone.
+
+1. In Chrome, open https://github.com and sign in or create a GitHub account.
+2. Create a NEW PUBLIC repository named MyDailyExpenseBook. (Public repositories allow GitHub Actions on the free plan; do not upload personal data.)
+3. On the repository page, choose Add file > Upload files. In Chrome, turn on Desktop site if needed.
+4. Extract this ZIP on your phone first. Upload the CONTENTS of the MyDailyExpenseBook folder, including the hidden .github folder and its workflows/android-apk.yml file. Keep the folder structure exactly as shown. Do not upload the ZIP itself.
+5. Commit the uploaded files to the main branch.
+6. Open the repository's Actions tab. Select “Build My Daily APK”, then “Run workflow”.
+7. Wait for the workflow to finish successfully. Open the completed run and download the artifact named “MyDailyExpenseBook-debug-apk”.
+8. Extract the downloaded artifact ZIP; it contains app-debug.apk. Tap it to install. Android may ask you to allow installs from Chrome or Files for this installation source.
+
+If the workflow fails, open the failed run, take a screenshot of the error, and share it for help.
+
+Important: This creates a debug APK for personal testing, not a Play Store release. Keep your GitHub account secure. The app stores expense data locally on the phone; uninstalling or clearing app data may erase it.
