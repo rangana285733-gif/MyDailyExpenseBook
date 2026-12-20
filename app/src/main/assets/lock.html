@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Daily Expense Book - Lock</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    min-height:100vh;
+    min-height:100dvh;
+    font-family:Arial,sans-serif;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:#071b29;
+}
+
+/* BLURRED WALLPAPER */
+
+.wallpaper{
+    position:fixed;
+    inset:-15px;
+    z-index:-2;
+    background:url("background.jpg") center/cover no-repeat;
+    filter:blur(9px) brightness(.48);
+    transform:scale(1.08);
+}
+
+.wallpaper::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,15,25,.35);
+}
+
+/* RED ERROR EFFECT */
+
+.red-overlay{
+    position:fixed;
+    inset:0;
+    z-index:5;
+    background:rgba(255,0,0,.55);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .12s;
+}
+
+.red-overlay.show{
+    opacity:1;
+}
+
+/* MAIN LOCK BOX */
+
+.lock-container{
+    width:100%;
+    max-width:360px;
+    padding:20px;
+    text-align:center;
+    position:relative;
+    z-index:2;
+}
+
+.lock-icon{
+    font-size:45px;
+    margin-bottom:17px;
+    filter:drop-shadow(0 4px 8px #0008);
+}
+
+.app-name{
+    font-size:23px;
+    font-weight:900;
+    color:white;
+    letter-spacing:.4px;
+    text-shadow:0 2px 8px #0009;
+}
+
+.subtitle{
+    font-size:12px;
+    color:white;
+    margin-top:12px;
+    letter-spacing:1px;
+}
+
+/* PIN DOTS */
+
+.pin-dots{
+    display:flex;
+    justify-content:center;
+    gap:19px;
+    margin:30px 0 15px;
+}
+
+.pin-dot{
+    width:15px;
+    height:15px;
+    border:1.8px solid white;
+    border-radius:50%;
+    background:transparent;
+    transition:background .15s,transform .15s;
+}
+
+.pin-dot.filled{
+    background:white;
+    transform:scale(1.12);
+}
+
+.error-message{
+    height:20px;
+    font-size:12px;
+    color:white;
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+/* NUMBER PAD */
+
+.number-pad{
+    width:260px;
+    max-width:100%;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px 15px;
+}
+
+.number{
+    width:67px;
+    height:67px;
+    border-radius:50%;
+    border:1px solid #ffffff65;
+    background:rgba(255,255,255,.14);
+    color:white;
+    font-size:25px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+    backdrop-filter:blur(5px);
+    box-shadow:0 4px 12px #0004;
+    cursor:pointer;
+    transition:background .12s,transform .12s;
+}
+
+.number:active,
+.number.active{
+    background:rgba(255,255,255,.42);
+    transform:scale(.92);
+}
+
+.number.empty{
+    visibility:hidden;
+}
+
+.number.delete{
+    font-size:23px;
+    background:transparent;
+    border-color:transparent;
+}
+
+.bottom-text{
+    margin-top:25px;
+    font-size:11px;
+    color:white;
+    letter-spacing:1px;
+    opacity:.9;
+}
+
+/* SHAKE EFFECT */
+
+.lock-container.shake{
+    animation:shake .4s ease;
+}
+
+@keyframes shake{
+    0%,100%{transform:translateX(0)}
+    15%,45%,75%{transform:translateX(-12px)}
+    30%,60%,90%{transform:translateX(12px)}
+}
+
+/* RED SCREEN FLASH */
+
+body.error .wallpaper{
+    filter:blur(9px) brightness(.35);
+}
+
+@media(max-height:650px){
+    .lock-container{transform:scale(.85)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wallpaper"></div>
+<div class="red-overlay" id="redOverlay"></div>
+
+<div class="lock-container" id="lockContainer">
+
+    <div class="lock-icon">🔐</div>
+
+    <div class="app-name">
+        My Daily Expense Book
+    </div>
+
+    <div class="subtitle" id="subtitle">
+        Enter Passcode
+    </div>
+
+    <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <div class="number-pad">
+
+        <button class="number" data-number="1">1</button>
+        <button class="number" data-number="2">2</button>
+        <button class="number" data-number="3">3</button>
+
+        <button class="number" data-number="4">4</button>
+        <button class="number" data-number="5">5</button>
+        <button class="number" data-number="6">6</button>
+
+        <button class="number" data-number="7">7</button>
+        <button class="number" data-number="8">8</button>
+        <button class="number" data-number="9">9</button>
+
+        <button class="number empty"></button>
+        <button class="number" data-number="0">0</button>
+        <button class="number delete" id="deleteButton">⌫</button>
+
+    </div>
+
+    <div class="bottom-text">
+        LINOD TECH
+    </div>
+
+</div>
+
+<script>
+
+let enteredPIN = "";
+let confirmPIN = "";
+let setupStep = 1;
+let isChecking = false;
+
+const lockContainer = document.getElementById("lockContainer");
+const subtitle = document.getElementById("subtitle");
+const errorMessage = document.getElementById("errorMessage");
+const redOverlay = document.getElementById("redOverlay");
+const dots = document.querySelectorAll(".pin-dot");
+
+const savedPIN = localStorage.getItem("appPIN");
+
+if(savedPIN){
+    subtitle.textContent = "Enter Passcode";
+}else{
+    subtitle.textContent = "Create Your 4-Digit PIN";
+}
+
+function updateDots(){
+
+    dots.forEach((dot,index)=>{
+        dot.classList.toggle(
+            "filled",
+            index < enteredPIN.length
+        );
+    });
+
+}
+
+function addNumber(number){
+
+    if(isChecking || enteredPIN.length >= 4) return;
+
+    enteredPIN += number;
+
+    updateDots();
+
+    errorMessage.textContent = "";
+
+    if(enteredPIN.length === 4){
+
+        isChecking = true;
+
+        setTimeout(checkPIN,150);
+
+    }
+
+}
+
+function deleteNumber(){
+
+    if(isChecking) return;
+
+    enteredPIN = enteredPIN.slice(0,-1);
+
+    updateDots();
+
+}
+
+function checkPIN(){
+
+    const currentPIN = localStorage.getItem("appPIN");
+
+    // FIRST TIME PIN SETUP
+
+    if(!currentPIN){
+
+        if(setupStep === 1){
+
+            confirmPIN = enteredPIN;
+
+            enteredPIN = "";
+            setupStep = 2;
+
+            subtitle.textContent = "Confirm Your PIN";
+
+            updateDots();
+
+            isChecking = false;
+
+            return;
+
+        }
+
+        if(enteredPIN === confirmPIN){
+
+            localStorage.setItem("appPIN",enteredPIN);
+
+            unlockApp();
+
+        }else{
+
+            showError("PINs do not match!");
+
+            enteredPIN = "";
+            confirmPIN = "";
+            setupStep = 1;
+
+            subtitle.textContent = "Create Your 4-Digit PIN";
+
+            updateDots();
+
+            isChecking = false;
+
+        }
+
+        return;
+
+    }
+
+    // CHECK EXISTING PIN
+
+    if(enteredPIN === currentPIN){
+
+        unlockApp();
+
+    }else{
+
+        showError("Incorrect Passcode");
+
+        enteredPIN = "";
+
+        updateDots();
+
+        isChecking = false;
+
+    }
+
+}
+
+function unlockApp(){
+
+    errorMessage.textContent = "";
+    subtitle.textContent = "Unlocked";
+
+    setTimeout(()=>{
+
+        window.location.replace("index.html");
+
+    },250);
+
+}
+
+function showError(message){
+
+    errorMessage.textContent = message;
+
+    lockContainer.classList.remove("shake");
+
+    redOverlay.classList.add("show");
+    document.body.classList.add("error");
+
+    void lockContainer.offsetWidth;
+
+    lockContainer.classList.add("shake");
+
+    setTimeout(()=>{
+
+        redOverlay.classList.remove("show");
+        document.body.classList.remove("error");
+        lockContainer.classList.remove("shake");
+
+    },550);
+
+}
+
+// NUMBER BUTTONS
+
+document.querySelectorAll("[data-number]").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        button.classList.add("active");
+
+        setTimeout(()=>{
+            button.classList.remove("active");
+        },150);
+
+        addNumber(button.dataset.number);
+
+    });
+
+});
+
+// DELETE BUTTON
+
+document.getElementById("deleteButton")
+.addEventListener("click",deleteNumber);
+
+// PHONE KEYBOARD SUPPORT
+
+document.addEventListener("keydown",event=>{
+
+    if(/^[0-9]$/.test(event.key)){
+
+        addNumber(event.key);
+
+    }else if(event.key === "Backspace"){
+
+        deleteNumber();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
