@@ -1,9 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Daily Expense Book</title>
+
+<script>
+(function(){
+    const pin = localStorage.getItem("appPIN");
+    const unlocked = sessionStorage.getItem("appUnlocked");
+
+    if(pin && unlocked !== "yes"){
+        window.location.replace("lock.html");
+    }
+})();
+</script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -74,6 +86,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .form-input option{color:black}
 .save-button{width:100%;margin-top:20px;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,#70f2b3,#18b985);color:#07372b;font-weight:900;font-size:15px}
 .cancel-button{width:100%;padding:11px;margin-top:9px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff0b;color:white}
+
+.pin-settings-button{width:100%;padding:14px;margin-top:12px;border:1px solid #ffffff30;border-radius:12px;background:linear-gradient(135deg,#245b50,#123b3c);color:white;font-size:14px;font-weight:bold;text-align:left}
+.pin-settings-button:active{transform:scale(.98)}
+.pin-settings-button.danger{background:linear-gradient(135deg,#713737,#3d2028);border-color:#ff999950}
+.pin-status{font-size:12px;color:#9ee8c5;margin-top:12px}
 
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:11px 4px calc(11px + env(safe-area-inset-bottom));background:rgba(5,23,35,.96);border-top:1px solid #ffffff1c;backdrop-filter:blur(12px)}
 .nav-item{flex:1;text-align:center;color:#91aaa9;font-size:10px;border:none;background:transparent}
@@ -241,6 +258,7 @@ body{padding-left:10px;padding-right:10px}
 <script>
 let selectedDate = new Date();
 let expenses = [];
+let currentSection = "dashboard";
 
 try {
     const saved = JSON.parse(localStorage.getItem("myExpenses") || "[]");
@@ -460,7 +478,100 @@ function render() {
     });
 }
 
+/* PIN LOCK SETTINGS */
+
+function pinSettings() {
+    const box = document.createElement("div");
+    box.className = "overview";
+
+    const title = document.createElement("div");
+    title.className = "overview-title";
+    title.textContent = "App Security";
+
+    const description = document.createElement("div");
+    description.className = "overview-label";
+    description.textContent = "Protect your expense book with a 4-digit PIN.";
+
+    const status = document.createElement("div");
+    status.className = "pin-status";
+    status.id = "pinStatus";
+    status.textContent = localStorage.getItem("appPIN") ? "● App Lock is ON" : "○ App Lock is OFF";
+
+    const enable = document.createElement("button");
+    enable.className = "pin-settings-button";
+    enable.textContent = "🔒 Enable / Change PIN";
+    enable.onclick = () => {
+        const oldPin = localStorage.getItem("appPIN");
+
+        if(oldPin) {
+            const entered = prompt("Enter your current 4-digit PIN:");
+            if(entered === null) return;
+            if(entered !== oldPin) {
+                alert("Incorrect PIN.");
+                return;
+            }
+        }
+
+        const newPin = prompt("Enter a new 4-digit PIN:");
+        if(newPin === null) return;
+
+        if(!/^\d{4}$/.test(newPin)) {
+            alert("PIN must contain exactly 4 numbers.");
+            return;
+        }
+
+        const confirmPin = prompt("Enter the new PIN again:");
+        if(confirmPin !== newPin) {
+            alert("PINs do not match.");
+            return;
+        }
+
+        localStorage.setItem("appPIN",newPin);
+        sessionStorage.setItem("appUnlocked","yes");
+        alert("App Lock PIN saved successfully.");
+        showSection("settings",document.querySelectorAll(".nav-item")[3]);
+    };
+
+    const disable = document.createElement("button");
+    disable.className = "pin-settings-button danger";
+    disable.textContent = "🔓 Disable App Lock";
+    disable.onclick = () => {
+        const oldPin = localStorage.getItem("appPIN");
+
+        if(!oldPin) {
+            alert("App Lock is already OFF.");
+            return;
+        }
+
+        const entered = prompt("Enter your current 4-digit PIN to disable:");
+        if(entered === null) return;
+
+        if(entered !== oldPin) {
+            alert("Incorrect PIN.");
+            return;
+        }
+
+        if(!confirm("Are you sure you want to disable App Lock?")) return;
+
+        localStorage.removeItem("appPIN");
+        sessionStorage.removeItem("appUnlocked");
+        alert("App Lock disabled.");
+        showSection("settings",document.querySelectorAll(".nav-item")[3]);
+    };
+
+    box.append(title,description,status,enable,disable);
+
+    const info = document.createElement("div");
+    info.className = "overview-label";
+    info.textContent = "My Daily Expense Book • Data is stored on this device.";
+
+    list.appendChild(box);
+    list.appendChild(info);
+}
+
 function showSection(section, button) {
+    currentSection = section;
+
     document.querySelectorAll(".nav-item").forEach(x => x.classList.remove("active"));
     button.classList.add("active");
 
@@ -564,10 +675,7 @@ function showSection(section, button) {
     }
 
     else if(section === "settings") {
-        const box = document.createElement("div");
-        box.className = "overview";
-        box.textContent = "My Daily Expense Book • Data is stored on this device.";
-        list.appendChild(box);
+        pinSettings();
     }
 }
 
