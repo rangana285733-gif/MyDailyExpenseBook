@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -390,6 +389,8 @@ function unlockApp(){
 
     errorMessage.textContent = "";
     subtitle.textContent = "Unlocked";
+
+    sessionStorage.setItem("appUnlocked","yes");
 
     setTimeout(()=>{
 
