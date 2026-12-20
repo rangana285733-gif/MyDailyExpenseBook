@@ -7,516 +7,87 @@
 <title>My Daily Expense Book</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-j
-:root {
-    --green: #45e0a0;
-    --dark: #071b29;
-    --light: #dffff0;
-}
-
-body {
-    min-height: 100vh;
-    padding: 20px 15px 100px;
-    font-family: Arial, sans-serif;
-    color: white;
-    overflow-x: hidden;
-
-    background:
-        radial-gradient(ellipse at 12% 12%,
-        rgba(38,210,132,.30), transparent 38%),
-        radial-gradient(ellipse at 90% 40%,
-        rgba(30,140,190,.22), transparent 42%),
-        radial-gradient(ellipse at 40% 100%,
-        rgba(20,150,100,.20), transparent 45%),
-        linear-gradient(145deg,
-        #061525 0%, #092c35 48%, #061827 100%);
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(circle at 15% 30%,
-        rgba(100,255,170,.08), transparent 18%),
-        radial-gradient(circle at 85% 75%,
-        rgba(70,180,255,.08), transparent 20%);
-    filter: blur(25px);
-}
-
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 23px;
-}
-
-.app-title {
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: .2px;
-}
-
-.app-subtitle {
-    font-size: 11px;
-    color: #9cbdb9;
-    margin-top: 5px;
-}
-
-.header-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    background: linear-gradient(145deg,#1d6958,#0b302e);
-    border: 1px solid #55d9a0;
-    box-shadow: 0 5px 12px #0006,
-                inset 0 2px 5px #ffffff30;
-}
-
-/* SUMMARY CARDS */
-
-.summary {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 11px;
-}
-
-.summary-card {
-    min-width: 0;
-    height: 82px;
-    padding: 10px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    border-radius: 17px;
-    color: #102a2a;
-    box-shadow: 0 7px 15px #0005,
-                inset 0 2px 5px #ffffffa0,
-                inset 0 -3px 5px #00000010;
-}
-
-.today-card {
-    background: linear-gradient(135deg,#c5ffcf,#68d99d);
-}
-
-.month-card {
-    background: linear-gradient(135deg,#c4edff,#6bbbe9);
-}
-
-.icon-wrap {
-    width: 43px;
-    height: 48px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    filter: drop-shadow(2px 4px 3px #0004);
-}
-
-.icon-wrap svg {
-    width: 42px;
-    height: 42px;
-}
-
-.summary-info {
-    min-width: 0;
-}
-
-.card-title {
-    font-size: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-    color: #21433c;
-}
-
-.card-amount {
-    font-size: 14px;
-    font-weight: 900;
-    margin-top: 7px;
-    white-space: nowrap;
-    color: #092d2c;
-}
-
-/* DATE BAR */
-
-.date-bar {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin: 23px 0 22px;
-}
-
-.date-arrow {
-    width: 34px;
-    height: 36px;
-    border: 1px solid #ffffff20;
-    border-radius: 10px;
-    color: white;
-    font-size: 22px;
-    background: linear-gradient(145deg,#234b50,#102c3a);
-    box-shadow: 0 4px 7px #0005,
-                inset 0 1px 3px #ffffff25;
-}
-
-.date-text {
-    flex: 1;
-    text-align: center;
-    font-size: 14px;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-.calendar-button {
-    width: 46px;
-    height: 46px;
-    flex-shrink: 0;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 14px;
-    border: 1px solid #7affc4;
-    background: linear-gradient(145deg,#54efae,#087d6c);
-    box-shadow: 0 5px 0 #075448,
-                0 9px 13px #0007,
-                inset 0 2px 5px #ffffff90;
-    font-size: 24px;
-    cursor: pointer;
-}
-
-.calendar-button:active {
-    transform: translateY(4px);
-    box-shadow: 0 1px 0 #075448,
-                0 4px 7px #0006;
-}
-
-.calendar-button input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-}
-
-/* EXPENSE SECTION */
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 13px;
-}
-
-.section-heading h3 {
-    font-size: 17px;
-}
-
-.section-heading span {
-    color: #8de9bc;
-    font-size: 11px;
-}
-
-.expense-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.expense-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 13px;
-    border-radius: 15px;
-    border: 1px solid #ffffff18;
-    background: linear-gradient(135deg,
-        rgba(255,255,255,.11),
-        rgba(255,255,255,.045));
-    box-shadow: 0 5px 12px #0003,
-                inset 0 1px 2px #ffffff12;
-}
-
-.expense-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.expense-symbol {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 19px;
-    background: linear-gradient(145deg,#24685b,#123b3d);
-    box-shadow: inset 0 2px 4px #ffffff25,
-                0 4px 7px #0004;
-}
-
-.expense-name {
-    font-size: 13px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
-}
-
-.expense-date {
-    font-size: 10px;
-    color: #9ebcb8;
-    margin-top: 5px;
-}
-
-.expense-right {
-    text-align: right;
-    flex-shrink: 0;
-}
-
-.expense-amount {
-    font-size: 13px;
-    font-weight: bold;
-    color: #8fffc1;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 5px;
-    justify-content: flex-end;
-    margin-top: 7px;
-}
-
-.action-buttons button {
-    border: none;
-    padding: 5px 8px;
-    border-radius: 7px;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-.edit-btn {
-    background: #f5d36b;
-    color: #45340b;
-}
-
-.delete-btn {
-    background: #ff8585;
-    color: #501313;
-}
-
-.empty {
-    text-align: center;
-    padding: 28px 10px;
-    color: #a9c4c2;
-    font-size: 13px;
-    border-radius: 14px;
-    background: #ffffff09;
-}
-
-.add-button {
-    width: 100%;
-    padding: 15px;
-    margin-top: 16px;
-    border: 1px solid #76f5bd;
-    border-radius: 14px;
-    font-size: 15px;
-    font-weight: 800;
-    color: #06372b;
-    background: linear-gradient(135deg,#72f5b6,#20bd86);
-    box-shadow: 0 5px 0 #087452,
-                0 8px 13px #0005,
-                inset 0 2px 5px #ffffff90;
-}
-
-.add-button:active {
-    transform: translateY(4px);
-    box-shadow: 0 1px 0 #087452;
-}
-
-/* MONTHLY OVERVIEW */
-
-.overview {
-    margin-top: 23px;
-    padding: 17px;
-    border-radius: 17px;
-    border: 1px solid #ffffff20;
-    background: linear-gradient(145deg,
-        rgba(255,255,255,.12),
-        rgba(255,255,255,.035));
-    box-shadow: 0 7px 16px #0004,
-                inset 0 1px 3px #ffffff15;
-}
-
-.overview-title {
-    font-size: 15px;
-    font-weight: bold;
-}
-
-.overview-label {
-    color: #a9c8c3;
-    font-size: 11px;
-    margin-top: 13px;
-}
-
-.overview-total {
-    font-size: 21px;
-    font-weight: 900;
-    color: #80f4b7;
-    margin-top: 5px;
-}
-
-/* MODAL */
-
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    padding: 18px;
-    align-items: center;
-    justify-content: center;
-    background: #000a;
-    backdrop-filter: blur(7px);
-}
-
-.modal.show {
-    display: flex;
-}
-
-.modal-box {
-    width: 100%;
-    max-width: 390px;
-    padding: 21px;
-    border-radius: 21px;
-    border: 1px solid #54dca6;
-    background: linear-gradient(145deg,#123b3c,#081e2d);
-    box-shadow: 0 15px 40px #0009,
-                inset 0 1px 4px #ffffff20;
-}
-
-.modal-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-.modal-heading h3 {
-    font-size: 18px;
-}
-
-.close-btn {
-    border: none;
-    color: white;
-    font-size: 22px;
-    background: transparent;
-}
-
-.form-label {
-    display: block;
-    font-size: 12px;
-    color: #b6d9d1;
-    margin: 13px 0 7px;
-}
-
-.form-input {
-    width: 100%;
-    padding: 13px;
-    color: white;
-    background: #ffffff12;
-    border: 1px solid #ffffff25;
-    border-radius: 10px;
-    outline: none;
-    font-size: 14px;
-}
-
-.form-input:focus {
-    border-color: #4fe6a5;
-}
-
-.form-input option {
-    color: black;
-}
-
-.save-button {
-    width: 100%;
-    margin-top: 20px;
-    padding: 14px;
-    border: none;
-    border-radius: 11px;
-    background: linear-gradient(135deg,#70f2b3,#18b985);
-    color: #07372b;
-    font-weight: 900;
-    font-size: 15px;
-}
-
-.cancel-button {
-    width: 100%;
-    padding: 11px;
-    margin-top: 9px;
-    border: 1px solid #ffffff25;
-    border-radius: 11px;
-    background: #ffffff0b;
-    color: white;
-}
-
-/* BOTTOM NAVIGATION */
-
-.bottom-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 10;
-    display: flex;
-    justify-content: space-around;
-    padding: 11px 4px calc(11px + env(safe-area-inset-bottom));
-    background: rgba(5,23,35,.96);
-    border-top: 1px solid #ffffff1c;
-    backdrop-filter: blur(12px);
-}
-
-.nav-item {
-    flex: 1;
-    text-align: center;
-    color: #91aaa9;
-    font-size: 10px;
-    border: none;
-    background: transparent;
-}
-
-.nav-item b {
-    display: block;
-    font-size: 20px;
-    margin-bottom: 4px;
-}
-
-.nav-item.active {
-    color: #69f0ae;
-}
-
-@media(max-width:350px) {
-    body { padding-left: 10px; padding-right: 10px; }
-    .summary-card { padding: 7px; gap: 5px; }
-    .icon-wrap { width: 34px; }
-    .icon-wrap svg { width: 35px; }
-    .card-title { font-size: 9px; }
-    .card-amount { font-size: 12px; }
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--green:#45e0a0;--dark:#071b29;--light:#dffff0}
+
+body{min-height:100vh;padding:20px 15px 100px;font-family:Arial,sans-serif;color:white;overflow-x:hidden;background-image:linear-gradient(rgba(4,20,30,.72),rgba(4,20,30,.78)),url("background.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 30%,rgba(100,255,170,.08),transparent 18%),radial-gradient(circle at 85% 75%,rgba(70,180,255,.08),transparent 20%);filter:blur(25px)}
+
+.header{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-bottom:23px;font-family:Arial,sans-serif}
+.app-title{display:flex;flex-direction:column;align-items:center;line-height:1.15;letter-spacing:.5px;font-family:Arial,sans-serif}
+.app-title .my-daily{font-family:Arial,sans-serif;font-size:25px;font-weight:900;color:#ffd84d;letter-spacing:1px;text-shadow:0 2px 10px #48bfff40}
+.app-title .expense-book{font-family:Arial,sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:1.2px;margin-left:12px;margin-top:3px;text-shadow:0 2px 8px #0006}
+.app-subtitle{font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;color:#9cbdb9;margin-top:10px;text-transform:uppercase}
+.header-icon{display:none}
+
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.summary-card{min-width:0;height:62px;padding:7px 10px;display:flex;align-items:center;gap:9px;border-radius:17px;color:#102a2a;box-shadow:0 7px 15px #0005,inset 0 2px 5px #ffffffa0,inset 0 -3px 5px #00000010}
+.today-card{background:linear-gradient(135deg,#c5ffcf,#68d99d)}
+.month-card{background:linear-gradient(135deg,#c4edff,#6bbbe9)}
+.icon-wrap{width:43px;height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:center;filter:drop-shadow(2px 4px 3px #0004)}
+.icon-wrap svg{width:42px;height:42px}
+.summary-info{min-width:0}
+.card-title{font-size:10px;font-weight:800;white-space:nowrap;color:#21433c}
+.card-amount{font-size:14px;font-weight:900;margin-top:7px;white-space:nowrap;color:#092d2c}
+
+.date-bar{display:flex;align-items:center;gap:9px;margin:23px 0 22px}
+.date-arrow{width:34px;height:36px;border:1px solid #ffffff20;border-radius:10px;color:white;font-size:22px;background:linear-gradient(145deg,#234b50,#102c3a);box-shadow:0 4px 7px #0005,inset 0 1px 3px #ffffff25}
+.date-text{flex:1;text-align:center;font-size:14px;font-weight:bold;white-space:nowrap}
+.calendar-button{width:46px;height:46px;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid #7affc4;background:linear-gradient(145deg,#54efae,#087d6c);box-shadow:0 5px 0 #075448,0 9px 13px #0007,inset 0 2px 5px #ffffff90;font-size:24px;cursor:pointer}
+.calendar-button:active{transform:translateY(4px);box-shadow:0 1px 0 #075448,0 4px 7px #0006}
+.calendar-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.section-heading h3{font-size:17px}
+.section-heading span{color:#8de9bc;font-size:11px}
+
+.expense-list{display:flex;flex-direction:column;gap:10px}
+.expense-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px;border-radius:15px;border:1px solid #ffffff18;background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.045));box-shadow:0 5px 12px #0003,inset 0 1px 2px #ffffff12}
+.expense-left{display:flex;align-items:center;gap:10px;min-width:0}
+.expense-symbol{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:19px;background:linear-gradient(145deg,#24685b,#123b3d);box-shadow:inset 0 2px 4px #ffffff25,0 4px 7px #0004}
+.expense-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.expense-date{font-size:10px;color:#9ebcb8;margin-top:5px}
+.expense-right{text-align:right;flex-shrink:0}
+.expense-amount{font-size:13px;font-weight:bold;color:#8fffc1}
+.action-buttons{display:flex;gap:7px;justify-content:flex-end;align-items:center;margin-top:5px}
+.action-buttons button{width:25px;height:23px;padding:3px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff35;border-radius:6px;background:#ffffffed;box-shadow:0 2px 4px #0004}
+.action-buttons button svg{width:15px;height:15px;stroke:#111;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.edit-btn{background:linear-gradient(145deg,#ffe9a3,#f5d36b)!important}
+.delete-btn{background:linear-gradient(145deg,#ffb0b0,#ff8585)!important}
+.empty{text-align:center;padding:28px 10px;color:#a9c4c2;font-size:13px;border-radius:14px;background:#ffffff09}
+.add-button{width:100%;padding:15px;margin-top:16px;border:1px solid #76f5bd;border-radius:14px;font-size:15px;font-weight:800;color:#06372b;background:linear-gradient(135deg,#72f5b6,#20bd86);box-shadow:0 5px 0 #087452,0 8px 13px #0005,inset 0 2px 5px #ffffff90}
+.add-button:active{transform:translateY(4px);box-shadow:0 1px 0 #087452}
+
+.overview{margin-top:10px;padding:17px;border-radius:17px;border:1px solid #ffffff20;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035));box-shadow:0 7px 16px #0004,inset 0 1px 3px #ffffff15}
+.overview-title{font-size:15px;font-weight:bold}
+.overview-label{color:#a9c8c3;font-size:11px;margin-top:13px}
+.overview-total{font-size:21px;font-weight:900;color:#80f4b7;margin-top:5px}
+
+.modal{display:none;position:fixed;inset:0;z-index:20;padding:18px;align-items:center;justify-content:center;background:#000a;backdrop-filter:blur(7px)}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:390px;padding:21px;border-radius:21px;border:1px solid #54dca6;background:linear-gradient(145deg,#123b3c,#081e2d);box-shadow:0 15px 40px #0009,inset 0 1px 4px #ffffff20}
+.modal-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-heading h3{font-size:18px}
+.close-btn{border:none;color:white;font-size:22px;background:transparent}
+.form-label{display:block;font-size:12px;color:#b6d9d1;margin:13px 0 7px}
+.form-input{width:100%;padding:13px;color:white;background:#ffffff12;border:1px solid #ffffff25;border-radius:10px;outline:none;font-size:14px}
+.form-input:focus{border-color:#4fe6a5}
+.form-input option{color:black}
+.save-button{width:100%;margin-top:20px;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,#70f2b3,#18b985);color:#07372b;font-weight:900;font-size:15px}
+.cancel-button{width:100%;padding:11px;margin-top:9px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff0b;color:white}
+
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:11px 4px calc(11px + env(safe-area-inset-bottom));background:rgba(5,23,35,.96);border-top:1px solid #ffffff1c;backdrop-filter:blur(12px)}
+.nav-item{flex:1;text-align:center;color:#91aaa9;font-size:10px;border:none;background:transparent}
+.nav-item b{display:block;font-size:20px;margin-bottom:4px}
+.nav-item.active{color:#69f0ae}
+
+@media(max-width:350px){
+body{padding-left:10px;padding-right:10px}
+.summary-card{padding:7px;gap:5px}
+.icon-wrap{width:34px}
+.icon-wrap svg{width:35px}
+.card-title{font-size:9px}
+.card-amount{font-size:12px}
 }
 </style>
 </head>
@@ -524,30 +95,70 @@ body::before {
 <body>
 
 <header class="header">
-    <div>
-        <div class="app-title">My Daily Expense Book</div>
-        <div class="app-subtitle">Manage your money smartly</div>
+    <div class="app-title">
+        <div class="my-daily">My Daily</div>
+        <div class="expense-book">Expense Book</div>
     </div>
-    <div class="header-icon">💰</div>
+    <div class="app-subtitle">LINOD TECH</div>
+    <div class="header-icon"></div>
 </header>
 
-<!-- SUMMARY -->
-
 <div class="summary">
-
     <div class="summary-card today-card">
         <div class="icon-wrap">
-            <svg viewBox="0 0 60 60" fill="none">
-                <path d="M10 20 L42 20 Q48 20 48 27 L48 45 Q48 51 42 51 L12 51 Q6 51 6 45 L6 25 Q6 20 10 20Z"
-                fill="#d66b21"/>
-                <path d="M11 20 L39 20 L43 11 Q44 7 39 7 L17 7 Q13 7 11 12Z"
-                fill="#ffad45"/>
-                <path d="M8 26 Q8 22 13 22 L45 22 Q49 22 49 27 L49 32 L8 32Z"
-                fill="#ff9837"/>
-                <path d="M36 31 L51 31 L51 42 L36 42 Q30 42 30 36.5 Q30 31 36 31Z"
-                fill="#b94c17"/>
-                <circle cx="39" cy="36.5" r="2.5" fill="#ffe8a0"/>
-                <path d="M13 12 L36 12" stroke="#ffe4a0" stroke-width="2" stroke-linecap="round"/>
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="walletBody" x1="20" y1="30" x2="95" y2="100">
+                        <stop offset="0%" stop-color="#ffd24d"/>
+                        <stop offset="18%" stop-color="#ff9900"/>
+                        <stop offset="55%" stop-color="#d95f00"/>
+                        <stop offset="100%" stop-color="#7a2600"/>
+                    </linearGradient>
+                    <linearGradient id="greenCard" x1="25" y1="20" x2="80" y2="35">
+                        <stop offset="0%" stop-color="#0c5e18"/>
+                        <stop offset="45%" stop-color="#2eb82e"/>
+                        <stop offset="100%" stop-color="#0b4d14"/>
+                    </linearGradient>
+                    <linearGradient id="redCard" x1="35" y1="25" x2="88" y2="40">
+                        <stop offset="0%" stop-color="#4d0000"/>
+                        <stop offset="50%" stop-color="#d11a1a"/>
+                        <stop offset="100%" stop-color="#3d0000"/>
+                    </linearGradient>
+                    <linearGradient id="strapGrad" x1="65" y1="54" x2="102" y2="74">
+                        <stop offset="0%" stop-color="#008a45"/>
+                        <stop offset="30%" stop-color="#2ee680"/>
+                        <stop offset="70%" stop-color="#19b861"/>
+                        <stop offset="100%" stop-color="#006633"/>
+                    </linearGradient>
+                    <radialGradient id="goldButton" cx="40%" cy="35%" r="60%">
+                        <stop offset="0%" stop-color="#fff3a1"/>
+                        <stop offset="45%" stop-color="#f5b800"/>
+                        <stop offset="85%" stop-color="#9e6d00"/>
+                        <stop offset="100%" stop-color="#664400"/>
+                    </radialGradient>
+                    <filter id="walletShadow" x="-30%" y="-30%" width="170%" height="180%">
+                        <feDropShadow dx="-2" dy="4" stdDeviation="3" flood-color="#301000" flood-opacity=".55"/>
+                    </filter>
+                </defs>
+                <ellipse cx="58" cy="100" rx="40" ry="6" fill="#0a2e16" opacity=".3"/>
+                <g transform="rotate(-17 50 38)">
+                    <rect x="26" y="18" width="56" height="28" rx="4" fill="url(#greenCard)" stroke="#073b0f" stroke-width="1.5"/>
+                    <rect x="30" y="21" width="48" height="20" rx="2" stroke="#66ff66" stroke-width="1" opacity=".4"/>
+                </g>
+                <g transform="rotate(-4 55 38)">
+                    <rect x="36" y="24" width="52" height="24" rx="4" fill="url(#redCard)" stroke="#2b0000" stroke-width="1.5"/>
+                    <line x1="40" y1="28" x2="84" y2="28" stroke="#ff6666" stroke-width="1.2" opacity=".5"/>
+                </g>
+                <g filter="url(#walletShadow)">
+                    <rect x="19" y="32" width="76" height="65" rx="10" fill="url(#walletBody)" stroke="#5c1f00" stroke-width="1.5"/>
+                    <path d="M23 39H88" stroke="#ffe885" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+                    <rect x="24" y="37" width="66" height="55" rx="6.5" stroke="#ffaa44" stroke-width="1.2" stroke-dasharray="3 2.5" opacity=".55"/>
+                </g>
+                <path d="M75 54H98.5C100 54 101 55 101 57V72C101 74 100 75.5 98.5 75.5H75C69.2 75.5 64.5 70.3 64.5 64.5C64.5 58.7 69.2 54 75 54Z" fill="url(#strapGrad)" stroke="#004d26" stroke-width="1.3"/>
+                <path d="M75 55.5H97.5Q99 55.5 99 57V58.5H68Q70 55.5 75 55.5Z" fill="#a8ffd0" opacity=".55"/>
+                <circle cx="75" cy="65.2" r="5.5" fill="#003319" opacity=".5"/>
+                <circle cx="75" cy="64.5" r="5" fill="url(#goldButton)" stroke="#5c3d00" stroke-width=".8"/>
+                <circle cx="73.3" cy="62.8" r="1.2" fill="#fff"/>
             </svg>
         </div>
         <div class="summary-info">
@@ -573,23 +184,17 @@ body::before {
             <div class="card-amount" id="monthTotal">Rs. 0.00</div>
         </div>
     </div>
-
 </div>
-
-<!-- DATE SELECTOR -->
 
 <div class="date-bar">
     <button class="date-arrow" onclick="changeDate(-1)">‹</button>
     <div class="date-text" id="dateText"></div>
     <button class="date-arrow" onclick="changeDate(1)">›</button>
-
     <label class="calendar-button">
         📅
         <input type="date" id="datePicker" onchange="pickDate(this.value)">
     </label>
 </div>
-
-<!-- EXPENSE LIST -->
 
 <div class="section-heading">
     <h3>Expenses</h3>
@@ -597,18 +202,7 @@ body::before {
 </div>
 
 <div class="expense-list" id="expenseList"></div>
-
 <button class="add-button" onclick="openModal()">＋ Add Expense</button>
-
-<!-- MONTHLY OVERVIEW -->
-
-<div class="overview">
-    <div class="overview-title">Monthly Overview</div>
-    <div class="overview-label">Total Expenses This Month</div>
-    <div class="overview-total" id="overviewTotal">Rs. 0.00</div>
-</div>
-
-<!-- ADD / EDIT MODAL -->
 
 <div class="modal" id="expenseModal">
     <div class="modal-box">
@@ -616,19 +210,12 @@ body::before {
             <h3 id="modalTitle">Add New Expense</h3>
             <button class="close-btn" onclick="closeModal()">×</button>
         </div>
-
         <form id="expenseForm">
             <input type="hidden" id="editId">
-
             <label class="form-label">Expense Name</label>
-            <input class="form-input" id="expenseName"
-                type="text" placeholder="Enter expense name" required>
-
+            <input class="form-input" id="expenseName" type="text" placeholder="Enter expense name" required>
             <label class="form-label">Amount (Rs.)</label>
-            <input class="form-input" id="expenseAmount"
-                type="number" min="0.01" step="0.01"
-                placeholder="Enter amount" required>
-
+            <input class="form-input" id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
             <label class="form-label">Category</label>
             <select class="form-input" id="expenseCategory">
                 <option value="Food">Food 🍔</option>
@@ -639,29 +226,17 @@ body::before {
                 <option value="Education">Education 📚</option>
                 <option value="Other">Other 📦</option>
             </select>
-
             <button type="submit" class="save-button">Save Expense</button>
-            <button type="button" class="cancel-button"
-                onclick="closeModal()">Cancel</button>
+            <button type="button" class="cancel-button" onclick="closeModal()">Cancel</button>
         </form>
     </div>
 </div>
 
-<!-- BOTTOM NAVIGATION -->
-
 <nav class="bottom-nav">
-    <button class="nav-item active" onclick="showSection('dashboard',this)">
-        <b>⌂</b>Dashboard
-    </button>
-    <button class="nav-item" onclick="showSection('history',this)">
-        <b>▤</b>History
-    </button>
-    <button class="nav-item" onclick="showSection('reports',this)">
-        <b>▥</b>Reports
-    </button>
-    <button class="nav-item" onclick="showSection('settings',this)">
-        <b>⚙</b>Settings
-    </button>
+    <button class="nav-item active" onclick="showSection('dashboard',this)"><b>⌂</b>Dashboard</button>
+    <button class="nav-item" onclick="showSection('history',this)"><b>▤</b>History</button>
+    <button class="nav-item" onclick="showSection('reports',this)"><b>▥</b>Reports</button>
+    <button class="nav-item" onclick="showSection('settings',this)"><b>⚙</b>Settings</button>
 </nav>
 
 <script>
@@ -761,14 +336,14 @@ document.getElementById("expenseForm").addEventListener("submit", function(e) {
 });
 
 function editExpense(id) {
-    const item = expenses.find(x => x.id === id);
+    const item = expenses.find(x => String(x.id) === String(id));
     if(item) openModal(item);
 }
 
 function deleteExpense(id) {
     if(!confirm("Are you sure you want to delete this expense?")) return;
 
-    expenses = expenses.filter(x => x.id !== id);
+    expenses = expenses.filter(x => String(x.id) !== String(id));
     saveData();
     render();
 }
@@ -807,7 +382,6 @@ function render() {
 
     document.getElementById("todayTotal").textContent = money(dailyTotal);
     document.getElementById("monthTotal").textContent = money(monthlyTotal);
-    document.getElementById("overviewTotal").textContent = money(monthlyTotal);
     document.getElementById("expenseCount").textContent =
         daily.length + (daily.length === 1 ? " Item" : " Items");
 
@@ -822,7 +396,7 @@ function render() {
         return;
     }
 
-    daily.slice().sort((a,b) => b.id - a.id).forEach(item => {
+    daily.slice().sort((a,b) => Number(b.id) - Number(a.id)).forEach(item => {
         const card = document.createElement("div");
         card.className = "expense-item";
 
@@ -858,18 +432,31 @@ function render() {
 
         const edit = document.createElement("button");
         edit.className = "edit-btn";
-        edit.textContent = "Edit";
+        edit.title = "Edit";
+        edit.setAttribute("aria-label", "Edit expense");
+        edit.innerHTML = `
+            <svg viewBox="0 0 24 24">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+            </svg>`;
         edit.onclick = () => editExpense(item.id);
 
         const del = document.createElement("button");
         del.className = "delete-btn";
-        del.textContent = "Delete";
+        del.title = "Delete";
+        del.setAttribute("aria-label", "Delete expense");
+        del.innerHTML = `
+            <svg viewBox="0 0 24 24">
+                <path d="M3 6h18"/>
+                <path d="M8 6V4h8v2"/>
+                <path d="M19 6l-1 14H6L5 6"/>
+                <path d="M10 11v5M14 11v5"/>
+            </svg>`;
         del.onclick = () => deleteExpense(item.id);
 
         actions.append(edit,del);
         right.append(amount,actions);
         card.append(left,right);
-
         list.appendChild(card);
     });
 }
@@ -878,53 +465,110 @@ function showSection(section, button) {
     document.querySelectorAll(".nav-item").forEach(x => x.classList.remove("active"));
     button.classList.add("active");
 
-    if(section === "dashboard") {
-        document.querySelector(".summary").style.display = "grid";
-        document.querySelector(".date-bar").style.display = "flex";
-        document.querySelector(".section-heading").style.display = "flex";
-        document.getElementById("expenseList").style.display = "flex";
-        document.querySelector(".add-button").style.display = "block";
-        document.querySelector(".overview").style.display = "block";
-        return;
-    }
-
-    document.querySelector(".summary").style.display = "none";
-    document.querySelector(".date-bar").style.display = "none";
-    document.querySelector(".section-heading").style.display = "none";
-    document.querySelector(".add-button").style.display = "none";
-    document.querySelector(".overview").style.display = "none";
-
+    const summary = document.querySelector(".summary");
+    const dateBar = document.querySelector(".date-bar");
+    const heading = document.querySelector(".section-heading");
     const list = document.getElementById("expenseList");
+    const addButton = document.querySelector(".add-button");
+
+    summary.style.display = "none";
+    dateBar.style.display = "none";
+    heading.style.display = "none";
+    addButton.style.display = "none";
+
     list.style.display = "flex";
     list.innerHTML = "";
 
+    if(section === "dashboard") {
+        summary.style.display = "grid";
+        dateBar.style.display = "flex";
+        heading.style.display = "flex";
+        addButton.style.display = "block";
+        render();
+        return;
+    }
+
     if(section === "history") {
-        const all = expenses.slice().sort((a,b) => b.id - a.id);
+        const all = expenses.slice().sort((a,b) => Number(b.id) - Number(a.id));
+
         if(all.length === 0) {
-            list.textContent = "No expense history yet.";
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "No expense history yet.";
+            list.appendChild(empty);
         } else {
             all.forEach(item => {
                 const row = document.createElement("div");
                 row.className = "expense-item";
+
                 const left = document.createElement("div");
-                left.textContent = item.name + " • " + item.date;
+                left.className = "expense-left";
+
+                const symbol = document.createElement("div");
+                symbol.className = "expense-symbol";
+                symbol.textContent = categoryIcon(item.category);
+
+                const details = document.createElement("div");
+
+                const name = document.createElement("div");
+                name.className = "expense-name";
+                name.textContent = item.name;
+
+                const date = document.createElement("div");
+                date.className = "expense-date";
+                date.textContent = item.date;
+
+                details.append(name,date);
+                left.append(symbol,details);
+
                 const right = document.createElement("strong");
+                right.className = "expense-amount";
                 right.textContent = money(item.amount);
+
                 row.append(left,right);
                 list.appendChild(row);
             });
         }
-    } else if(section === "reports") {
-        const total = expenses.reduce((s,x) => s + Number(x.amount),0);
-        const row = document.createElement("div");
-        row.className = "overview";
-        row.textContent = "All-time Expenses: " + money(total);
-        list.appendChild(row);
-    } else if(section === "settings") {
-        const row = document.createElement("div");
-        row.className = "overview";
-        row.textContent = "My Daily Expense Book • Data is stored on this device.";
-        list.appendChild(row);
+    }
+
+    else if(section === "reports") {
+        const now = new Date();
+        const currentMonth = dateKey(now).slice(0,7);
+
+        const monthly = expenses.filter(x =>
+            x.date && x.date.startsWith(currentMonth)
+        );
+
+        const total = monthly.reduce((s,x) => s + Number(x.amount),0);
+
+        const box = document.createElement("div");
+        box.className = "overview";
+
+        const title = document.createElement("div");
+        title.className = "overview-title";
+        title.textContent = "Monthly Summary";
+
+        const label = document.createElement("div");
+        label.className = "overview-label";
+        label.textContent = now.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+
+        const amount = document.createElement("div");
+        amount.className = "overview-total";
+        amount.textContent = money(total);
+
+        const count = document.createElement("div");
+        count.className = "overview-label";
+        count.textContent = monthly.length + (monthly.length === 1 ? " Expense" : " Expenses");
+
+        box.append(title,label,amount,count);
+        list.appendChild(box);
+    }
+
+    else if(section === "settings") {
+        const box = document.createElement("div");
+        box.className = "overview";
+        box.textContent = "My Daily Expense Book • Data is stored on this device.";
+        list.appendChild(box);
     }
 }
 
