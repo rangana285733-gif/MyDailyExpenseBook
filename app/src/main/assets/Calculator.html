@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background:
+        url("background3.jpg") center center / cover fixed;
+    background-color: #092b20;
+    color: #ffffff;
+    min-height: 100vh;
+    padding-bottom: 100px;
+}
+
+.header {
+    position: relative;
+    padding: 25px 18px 18px;
+    text-align: center;
+    min-height: 94px;
+}
+
+.header h2 {
+    font-size: 23px;
+    color: #ffd84d;
+    font-weight: bold;
+}
+
+.header p {
+    font-size: 12px;
+    color: #c5d8ce;
+    margin-top: 6px;
+    letter-spacing: 2px;
+}
+
+/* App Switcher */
+.app-switcher {
+    position: absolute;
+    right: 18px;
+    top: 23px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    z-index: 20;
+}
+
+.home-icon,
+.app-link {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    background: linear-gradient(145deg, #267b52, #0b3c29);
+    box-shadow: 4px 4px 9px #041a12,
+                -3px -3px 8px #174c36;
+    border: none;
+    text-decoration: none;
+    color: white;
+    cursor: pointer;
+}
+
+.app-link {
+    display: none;
+}
+
+.app-switcher.open .app-link {
+    display: flex;
+}
+
+/* Calculator */
+.container {
+    padding: 10px 16px;
+}
+
+.calculator {
+    background: linear-gradient(145deg, #164b35, #0c3525);
+    border-radius: 17px;
+    padding: 16px;
+    box-shadow: 5px 5px 12px #041a12,
+                -3px -3px 9px #174c36;
+}
+
+#display {
+    width: 100%;
+    height: 85px;
+    background: #092c20;
+    border: 1px solid #397456;
+    border-radius: 11px;
+    color: #ffffff;
+    text-align: right;
+    font-size: 30px;
+    padding: 12px;
+    margin-bottom: 15px;
+    outline: none;
+}
+
+.keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.keys button {
+    height: 58px;
+    border: 1px solid #397456;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #285b40, #103321);
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    box-shadow: 3px 4px 7px #041a12,
+                inset 1px 1px 2px #47735a;
+    cursor: pointer;
+}
+
+.keys button:active {
+    transform: scale(.95);
+}
+
+.keys .operator {
+    background: linear-gradient(145deg, #267b52, #0b3c29);
+}
+
+.keys .equal {
+    background: linear-gradient(145deg, #35a968, #167342);
+}
+
+.keys .clear {
+    background: linear-gradient(145deg, #a83c3c, #641c1c);
+}
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-around;
+    padding: 11px 4px calc(11px + env(safe-area-inset-bottom));
+    background: rgba(5,23,35,.96);
+    border-top: 1px solid #ffffff1c;
+    backdrop-filter: blur(12px);
+}
+
+.nav-item {
+    flex: 1;
+    text-align: center;
+    color: #91aaa9;
+    font-size: 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.nav-item b {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.nav-item:active {
+    transform: scale(.95);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Calculator</h2>
+    <p>LINOD TECH</p>
+
+    <div class="app-switcher" id="appSwitcher">
+        <button class="home-icon" onclick="toggleAppMenu()">🧮</button>
+        <a class="app-link" href="Home Tasks.html">🏡</a>
+        <a class="app-link" href="Notepad.html">📒</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="calculator">
+        <input type="text" id="display" value="0" readonly>
+
+        <div class="keys">
+            <button class="clear" onclick="clearDisplay()">AC</button>
+            <button onclick="del()">⌫</button>
+            <button onclick="add('%')">%</button>
+            <button class="operator" onclick="add('/')">÷</button>
+
+            <button onclick="add('7')">7</button>
+            <button onclick="add('8')">8</button>
+            <button onclick="add('9')">9</button>
+            <button class="operator" onclick="add('*')">×</button>
+
+            <button onclick="add('4')">4</button>
+            <button onclick="add('5')">5</button>
+            <button onclick="add('6')">6</button>
+            <button class="operator" onclick="add('-')">−</button>
+
+            <button onclick="add('1')">1</button>
+            <button onclick="add('2')">2</button>
+            <button onclick="add('3')">3</button>
+            <button class="operator" onclick="add('+')">+</button>
+
+            <button onclick="add('00')">00</button>
+            <button onclick="add('0')">0</button>
+            <button onclick="add('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <button class="nav-item" onclick="goToSection('dashboard')">
+        <b>⌂</b>Dashboard
+    </button>
+
+    <button class="nav-item" onclick="goToSection('history')">
+        <b>▤</b>History
+    </button>
+
+    <button class="nav-item" onclick="goToSection('reports')">
+        <b>▥</b>Reports
+    </button>
+
+    <button class="nav-item" onclick="goToSection('settings')">
+        <b>⚙</b>Settings
+    </button>
+</nav>
+
+<script>
+let expression = "";
+const display = document.getElementById("display");
+
+function toggleAppMenu() {
+    document.getElementById("appSwitcher").classList.toggle("open");
+}
+
+function add(value) {
+    expression += value;
+    display.value = expression || "0";
+}
+
+function clearDisplay() {
+    expression = "";
+    display.value = "0";
+}
+
+function del() {
+    expression = expression.slice(0, -1);
+    display.value = expression || "0";
+}
+
+function calculate() {
+    try {
+        if (!expression || !/^[0-9+\-*/%.() ]+$/.test(expression)) {
+            throw new Error();
+        }
+
+        let result = Function('"use strict"; return (' + expression + ')')();
+
+        if (!Number.isFinite(result)) {
+            throw new Error();
+        }
+
+        expression = String(Number(result.toFixed(10)));
+        display.value = expression;
+
+    } catch (e) {
+        display.value = "Error";
+        expression = "";
+    }
+}
+
+function goToSection(section) {
+    localStorage.setItem("openExpenseSection", section);
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
