@@ -1,0 +1,810 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - My Daily Expense Book</title>
+
+<script>
+(function(){
+    const pin = localStorage.getItem("appPIN");
+    const unlocked = sessionStorage.getItem("appUnlocked");
+    const enabled = localStorage.getItem("appLockEnabled") !== "false";
+
+    if(pin && enabled && unlocked !== "yes"){
+        window.location.replace("lock.html");
+    }
+})();
+</script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --green: #45e0a0;
+    --dark: #071b29;
+    --light: #dffff0;
+}
+
+body {
+    min-height: 100vh;
+    padding: 20px 15px 30px;
+    font-family: Arial, sans-serif;
+    color: white;
+    overflow-x: hidden;
+    background-image: url("background.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 15% 30%,rgba(100,255,170,.08),transparent 18%),
+        radial-gradient(circle at 85% 75%,rgba(70,180,255,.08),transparent 20%);
+    filter: blur(25px);
+}
+
+/* HEADER - SAME AS INDEX.HTML */
+
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 23px;
+    font-family: Arial, sans-serif;
+}
+
+.app-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+    letter-spacing: .5px;
+    font-family: Arial, sans-serif;
+}
+
+.app-title .my-daily {
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    color: #ffd84d;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 10px #48bfff40;
+}
+
+.app-title .expense-book {
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 1.2px;
+    margin-left: 12px;
+    margin-top: 3px;
+    text-shadow: 0 2px 8px #0006;
+}
+
+.app-subtitle {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: #9cbdb9;
+    margin-top: 10px;
+    text-transform: uppercase;
+}
+
+/* TOP BUTTON */
+
+.top-buttons {
+    display: flex;
+    align-items: center;
+    padding: 0 0 15px;
+}
+
+.back-btn {
+    border: 1px solid #ffffff20;
+    border-radius: 10px;
+    color: white;
+    font-size: 14px;
+    padding: 10px 15px;
+    background: linear-gradient(145deg,#234b50,#102c3a);
+    box-shadow: 0 4px 7px #0005,inset 0 1px 3px #ffffff25;
+}
+
+/* REPORTS */
+
+.page-title {
+    padding: 5px 0 14px;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.month-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.month-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 13px;
+    border-radius: 15px;
+    border: 1px solid #ffffff18;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,.11),
+        rgba(255,255,255,.045)
+    );
+    box-shadow: 0 5px 12px #0003,inset 0 1px 2px #ffffff12;
+}
+
+.month-info {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.month-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 7px;
+}
+
+.month-amount {
+    color: #8fffc1;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.pdf-btn {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border: 1px solid #ffaaaa;
+    border-radius: 12px;
+    background: linear-gradient(145deg,#ff7777,#c92121);
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+    box-shadow: 0 4px 7px #0005;
+}
+
+.empty {
+    text-align: center;
+    padding: 28px 10px;
+    color: #a9c4c2;
+    font-size: 13px;
+    border-radius: 14px;
+    background: #ffffff09;
+    line-height: 1.7;
+}
+
+/* MONTH AND DAY DETAILS */
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.section-heading h2 {
+    font-size: 17px;
+    flex: 1;
+}
+
+.day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.day-card {
+    padding: 13px;
+    border-radius: 15px;
+    border: 1px solid #ffffff18;
+    background: linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.045));
+    box-shadow: 0 5px 12px #0003;
+    cursor: pointer;
+}
+
+.day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.day-date {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.day-amount {
+    color: #8fffc1;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.item-card {
+    padding: 15px;
+    border-radius: 15px;
+    border: 1px solid #ffffff18;
+    background: linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.045));
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #ffffff18;
+    font-size: 13px;
+}
+
+.item-row:last-child {
+    border-bottom: none;
+}
+
+.item-name {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.item-money {
+    color: #8fffc1;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.detail-sum {
+    text-align: right;
+    padding-top: 14px;
+    color: #80f4b7;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+/* PDF PREVIEW */
+
+#pdfPreview {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #e8e8e8;
+    color: #111;
+    overflow-y: auto;
+}
+
+.preview-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #123d32;
+    color: white;
+}
+
+.preview-toolbar button {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,.13);
+    color: white;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.preview-title {
+    font-size: 16px;
+    font-weight: bold;
+    flex: 1;
+    text-align: center;
+}
+
+#pdfContent {
+    padding: 15px;
+    max-width: 850px;
+    margin: auto;
+}
+
+.pdf-heading {
+    text-align: center;
+    margin-bottom: 18px;
+    color: #111;
+}
+
+.pdf-heading h2 {
+    font-size: 21px;
+    margin-bottom: 5px;
+}
+
+.pdf-heading p {
+    font-size: 14px;
+}
+
+.pdf-day {
+    background: white;
+    border: 1px solid #bdbdbd;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    color: #111;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.pdf-day-title {
+    font-size: 15px;
+    font-weight: bold;
+    padding-bottom: 8px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #ddd;
+}
+
+.pdf-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 13px;
+}
+
+.pdf-item-name {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.pdf-item-amount {
+    white-space: nowrap;
+}
+
+.pdf-day-sum {
+    text-align: right;
+    font-weight: bold;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid #ddd;
+}
+
+/* PRINT */
+
+@media print {
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+    }
+
+    body > *:not(#pdfPreview) {
+        display: none !important;
+    }
+
+    #pdfPreview {
+        display: block !important;
+        position: static !important;
+        overflow: visible !important;
+        background: white !important;
+    }
+
+    .preview-toolbar {
+        display: none !important;
+    }
+
+    #pdfContent {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .pdf-day {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="app-title">
+        <div class="my-daily">My Daily</div>
+        <div class="expense-book">Expense Book</div>
+    </div>
+    <div class="app-subtitle">LINOD TECH</div>
+</header>
+
+<div class="top-buttons">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+</div>
+
+<div id="mainReports">
+    <div class="page-title">Monthly Reports</div>
+    <div class="month-list" id="monthList"></div>
+</div>
+
+<div class="section" id="monthDetails">
+    <div class="section-heading">
+        <button class="back-btn" onclick="showMonths()">←</button>
+        <h2 id="selectedMonthTitle">Month</h2>
+    </div>
+    <div class="day-list" id="dayList"></div>
+</div>
+
+<div class="section" id="dayDetails">
+    <div class="section-heading">
+        <button class="back-btn" onclick="backToDays()">←</button>
+        <h2 id="selectedDayTitle">Daily Expenses</h2>
+    </div>
+    <div id="itemList"></div>
+</div>
+
+<div id="pdfPreview">
+    <div class="preview-toolbar">
+        <button onclick="closePDF()">✕</button>
+        <div class="preview-title" id="previewTitle">PDF Preview</div>
+        <button onclick="downloadPDF()" title="Download PDF">⬇</button>
+    </div>
+    <div id="pdfContent"></div>
+</div>
+
+<script>
+const STORAGE_KEY = "myExpenses";
+
+let expenses = [];
+let currentMonth = "";
+let currentDay = "";
+
+function loadExpenses(){
+    try {
+        expenses = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        if(!Array.isArray(expenses)) expenses = [];
+    } catch(e) {
+        expenses = [];
+    }
+}
+
+function money(value){
+    return "Rs. " + Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function getMonthKey(date){
+    return String(date).slice(0,7);
+}
+
+function getMonthName(key){
+    const parts = key.split("-");
+    const date = new Date(Number(parts[0]), Number(parts[1])-1, 1);
+
+    return date.toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric"
+    });
+}
+
+function getMonthExpenses(key){
+    return expenses.filter(item => getMonthKey(item.date) === key);
+}
+
+function getMonthTotal(key){
+    return getMonthExpenses(key).reduce(
+        (sum,item) => sum + Number(item.amount || 0), 0
+    );
+}
+
+function getDayExpenses(date){
+    return expenses.filter(item => item.date === date);
+}
+
+function getDayTotal(date){
+    return getDayExpenses(date).reduce(
+        (sum,item) => sum + Number(item.amount || 0), 0
+    );
+}
+
+function showMonths(){
+    document.getElementById("mainReports").style.display = "block";
+    document.getElementById("monthDetails").classList.remove("active");
+    document.getElementById("dayDetails").classList.remove("active");
+}
+
+function showMonthDetails(key){
+    currentMonth = key;
+
+    document.getElementById("mainReports").style.display = "none";
+    document.getElementById("dayDetails").classList.remove("active");
+    document.getElementById("monthDetails").classList.add("active");
+
+    document.getElementById("selectedMonthTitle").textContent =
+        getMonthName(key);
+
+    const list = document.getElementById("dayList");
+    list.innerHTML = "";
+
+    const monthExpenses = getMonthExpenses(key);
+    const days = [...new Set(monthExpenses.map(item => item.date))].sort().reverse();
+
+    if(days.length === 0){
+        list.innerHTML = '<div class="empty">No expenses found.</div>';
+        return;
+    }
+
+    days.forEach(date => {
+        const day = new Date(date + "T00:00:00");
+        const dayName = day.toLocaleDateString("en-US", {
+            weekday: "short",
+            day: "numeric",
+            month: "short"
+        });
+
+        const card = document.createElement("div");
+        card.className = "day-card";
+
+        const top = document.createElement("div");
+        top.className = "day-top";
+
+        const name = document.createElement("span");
+        name.className = "day-date";
+        name.textContent = dayName;
+
+        const amount = document.createElement("span");
+        amount.className = "day-amount";
+        amount.textContent = money(getDayTotal(date));
+
+        top.append(name,amount);
+        card.appendChild(top);
+
+        card.onclick = () => showDayDetails(date);
+        list.appendChild(card);
+    });
+}
+
+function showDayDetails(date){
+    currentDay = date;
+
+    document.getElementById("monthDetails").classList.remove("active");
+    document.getElementById("dayDetails").classList.add("active");
+
+    const day = new Date(date + "T00:00:00");
+
+    document.getElementById("selectedDayTitle").textContent =
+        day.toLocaleDateString("en-US", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    const list = document.getElementById("itemList");
+    list.innerHTML = "";
+
+    const items = getDayExpenses(date);
+    const card = document.createElement("div");
+    card.className = "item-card";
+
+    items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+
+        const name = document.createElement("span");
+        name.className = "item-name";
+        name.textContent = item.name || "";
+
+        const amount = document.createElement("span");
+        amount.className = "item-money";
+        amount.textContent = money(item.amount);
+
+        row.append(name,amount);
+        card.appendChild(row);
+    });
+
+    const sum = document.createElement("div");
+    sum.className = "detail-sum";
+    sum.textContent = money(getDayTotal(date));
+
+    card.appendChild(sum);
+    list.appendChild(card);
+}
+
+function backToDays(){
+    document.getElementById("dayDetails").classList.remove("active");
+    document.getElementById("monthDetails").classList.add("active");
+}
+
+function openPDF(key){
+    currentMonth = key;
+
+    const preview = document.getElementById("pdfPreview");
+    const content = document.getElementById("pdfContent");
+
+    document.getElementById("previewTitle").textContent =
+        getMonthName(key);
+
+    content.innerHTML = "";
+
+    const heading = document.createElement("div");
+    heading.className = "pdf-heading";
+
+    const headingTitle = document.createElement("h2");
+    headingTitle.textContent = "My Daily Expense Book";
+
+    const headingMonth = document.createElement("p");
+    headingMonth.textContent = getMonthName(key);
+
+    heading.append(headingTitle,headingMonth);
+    content.appendChild(heading);
+
+    const parts = key.split("-");
+    const year = Number(parts[0]);
+    const month = Number(parts[1]);
+    const numberOfDays = new Date(year, month, 0).getDate();
+
+    for(let dayNumber = 1; dayNumber <= numberOfDays; dayNumber++){
+
+        const date = key + "-" + String(dayNumber).padStart(2,"0");
+        const dayItems = getDayExpenses(date);
+
+        const dayBox = document.createElement("div");
+        dayBox.className = "pdf-day";
+
+        const dayTitle = document.createElement("div");
+        dayTitle.className = "pdf-day-title";
+
+        const dateObject = new Date(year, month-1, dayNumber);
+
+        dayTitle.textContent = dateObject.toLocaleDateString("en-US", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+        dayBox.appendChild(dayTitle);
+
+        dayItems.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "pdf-item";
+
+            const name = document.createElement("span");
+            name.className = "pdf-item-name";
+            name.textContent = item.name || "";
+
+            const amount = document.createElement("span");
+            amount.className = "pdf-item-amount";
+            amount.textContent = money(item.amount);
+
+            row.append(name,amount);
+            dayBox.appendChild(row);
+        });
+
+        if(dayItems.length > 0){
+            const sum = document.createElement("div");
+            sum.className = "pdf-day-sum";
+            sum.textContent = money(
+                dayItems.reduce((total,item) =>
+                    total + Number(item.amount || 0), 0)
+            );
+            dayBox.appendChild(sum);
+        }
+
+        content.appendChild(dayBox);
+    }
+
+    preview.style.display = "block";
+    document.body.style.overflow = "hidden";
+}
+
+function closePDF(){
+    document.getElementById("pdfPreview").style.display = "none";
+    document.body.style.overflow = "";
+}
+
+function downloadPDF(){
+    window.print();
+}
+
+function goBack(){
+    if(window.history.length > 1){
+        window.history.back();
+    } else {
+        window.location.href = "index.html";
+    }
+}
+
+function renderMonths(){
+    loadExpenses();
+
+    const list = document.getElementById("monthList");
+    list.innerHTML = "";
+
+    const monthKeys = [...new Set(
+        expenses
+            .filter(item => item.date)
+            .map(item => getMonthKey(item.date))
+    )].sort().reverse();
+
+    if(monthKeys.length === 0){
+        list.innerHTML = `
+            <div class="empty">
+                No expenses recorded yet.<br>
+                Add expenses to see your monthly reports.
+            </div>
+        `;
+        return;
+    }
+
+    monthKeys.forEach(key => {
+        const card = document.createElement("div");
+        card.className = "month-card";
+
+        const info = document.createElement("div");
+        info.className = "month-info";
+
+        const name = document.createElement("div");
+        name.className = "month-name";
+        name.textContent = getMonthName(key);
+
+        const amount = document.createElement("div");
+        amount.className = "month-amount";
+        amount.textContent = money(getMonthTotal(key));
+
+        info.append(name,amount);
+        info.onclick = () => showMonthDetails(key);
+
+        const pdf = document.createElement("button");
+        pdf.className = "pdf-btn";
+        pdf.type = "button";
+        pdf.textContent = "↓";
+        pdf.title = "PDF Preview";
+        pdf.onclick = () => openPDF(key);
+
+        card.append(info,pdf);
+        list.appendChild(card);
+    });
+}
+
+renderMonths();
+</script>
+
+</body>
+</html>
