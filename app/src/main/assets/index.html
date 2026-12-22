@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,8 +10,9 @@
 (function(){
     const pin = localStorage.getItem("appPIN");
     const unlocked = sessionStorage.getItem("appUnlocked");
+    const enabled = localStorage.getItem("appLockEnabled") !== "false";
 
-    if(pin && unlocked !== "yes"){
+    if(pin && enabled && unlocked !== "yes"){
         window.location.replace("lock.html");
     }
 })();
@@ -23,71 +25,12 @@
 body{min-height:100vh;padding:20px 15px 100px;font-family:Arial,sans-serif;color:white;overflow-x:hidden;background-image:url("background.jpg");background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 30%,rgba(100,255,170,.08),transparent 18%),radial-gradient(circle at 85% 75%,rgba(70,180,255,.08),transparent 20%);filter:blur(25px)}
 
-.header{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-bottom:23px;font-family:Arial,sans-serif}
+.header{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-bottom:23px;font-family:Arial,sans-serif}
 .app-title{display:flex;flex-direction:column;align-items:center;line-height:1.15;letter-spacing:.5px;font-family:Arial,sans-serif}
 .app-title .my-daily{font-family:Arial,sans-serif;font-size:25px;font-weight:900;color:#ffd84d;letter-spacing:1px;text-shadow:0 2px 10px #48bfff40}
 .app-title .expense-book{font-family:Arial,sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:1.2px;margin-left:12px;margin-top:3px;text-shadow:0 2px 8px #0006}
 .app-subtitle{font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;color:#9cbdb9;margin-top:10px;text-transform:uppercase}
 .header-icon{display:none}
-
-/* TOP RIGHT MENU */
-.menu-button{
-    position:absolute;
-    top:0;
-    right:0;
-    width:42px;
-    height:42px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:5px;
-    border:1px solid #ffffff25;
-    border-radius:12px;
-    background:linear-gradient(145deg,#234b50,#102c3a);
-    box-shadow:0 4px 8px #0005,inset 0 1px 3px #ffffff20;
-    cursor:pointer;
-}
-.menu-button span{
-    width:21px;
-    height:2.5px;
-    border-radius:5px;
-    background:#ffffff;
-}
-.menu-dropdown{
-    display:none;
-    position:absolute;
-    top:49px;
-    right:0;
-    z-index:30;
-    padding:8px;
-    gap:8px;
-    border:1px solid #ffffff25;
-    border-radius:17px;
-    background:linear-gradient(145deg,#123b3c,#081e2d);
-    box-shadow:0 8px 20px #0008;
-}
-.menu-dropdown.show{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-}
-.task-home-icon{
-    width:55px;
-    height:55px;
-    border-radius:15px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:29px;
-    border:0;
-    background:linear-gradient(145deg,#267b52,#0b3c29);
-    box-shadow:4px 4px 9px #041a12,-3px -3px 8px #174c36;
-    cursor:pointer;
-}
-.task-home-icon:active{
-    transform:scale(.94);
-}
 
 .summary{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .summary-card{min-width:0;height:62px;padding:7px 10px;display:flex;align-items:center;gap:9px;border-radius:17px;color:#102a2a;box-shadow:0 7px 15px #0005,inset 0 2px 5px #ffffffa0,inset 0 -3px 5px #00000010}
@@ -145,10 +88,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .save-button{width:100%;margin-top:20px;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,#70f2b3,#18b985);color:#07372b;font-weight:900;font-size:15px}
 .cancel-button{width:100%;padding:11px;margin-top:9px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff0b;color:white}
 
-.pin-settings-button{width:100%;padding:14px;margin-top:12px;border:1px solid #ffffff30;border-radius:12px;background:linear-gradient(135deg,#245b50,#123b3c);color:white;font-size:14px;font-weight:bold;text-align:left}
-.pin-settings-button:active{transform:scale(.98)}
-.pin-settings-button.danger{background:linear-gradient(135deg,#713737,#3d2028);border-color:#ff999950}
-.pin-status{font-size:12px;color:#9ee8c5;margin-top:12px}
+/* APP SECURITY */
+.app-lock-row{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding:13px 14px;border-radius:12px;background:rgba(255,255,255,.09)}
+.app-lock-label{font-size:15px;font-weight:bold;color:white}
+.app-lock-switch{width:54px;height:30px;border:0;border-radius:30px;background:#d93636;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
+.app-lock-switch::before{content:"";position:absolute;width:22px;height:22px;top:4px;left:4px;border-radius:50%;background:white;box-shadow:0 2px 5px #0005;transition:transform .25s}
+.app-lock-switch.enabled{background:#168447}
+.app-lock-switch.enabled::before{transform:translateX(24px)}
+.password-action{width:100%;padding:14px;margin-top:12px;border:1px solid #ffffff30;border-radius:12px;background:linear-gradient(135deg,#245b50,#123b3c);color:white;font-size:14px;font-weight:bold;text-align:left}
+.password-action:active{transform:scale(.98)}
 
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:11px 4px calc(11px + env(safe-area-inset-bottom));background:rgba(5,23,35,.96);border-top:1px solid #ffffff1c;backdrop-filter:blur(12px)}
 .nav-item{flex:1;text-align:center;color:#91aaa9;font-size:10px;border:none;background:transparent}
@@ -175,20 +123,6 @@ body{padding-left:10px;padding-right:10px}
     </div>
     <div class="app-subtitle">LINOD TECH</div>
     <div class="header-icon"></div>
-
-    <!-- THREE LINE MENU -->
-    <button class="menu-button" onclick="toggleMenu(event)" aria-label="Open menu">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
-
-    <!-- HOME TASKS, CALCULATOR AND NOTEPAD -->
-    <div class="menu-dropdown" id="menuDropdown" onclick="event.stopPropagation()">
-        <button class="task-home-icon" onclick="openMyTasks()" aria-label="Home Tasks">🏡</button>
-        <button class="task-home-icon" onclick="openCalculator()" aria-label="Calculator">🧮</button>
-        <button class="task-home-icon" onclick="openNotepad()" aria-label="Notepad">📝</button>
-    </div>
 </header>
 
 <div class="summary">
@@ -279,7 +213,7 @@ body{padding-left:10px;padding-right:10px}
     <div class="date-text" id="dateText"></div>
     <button class="date-arrow" onclick="changeDate(1)">›</button>
     <label class="calendar-button">
-        🗓️
+        📅
         <input type="date" id="datePicker" onchange="pickDate(this.value)">
     </label>
 </div>
@@ -323,7 +257,7 @@ body{padding-left:10px;padding-right:10px}
 <nav class="bottom-nav">
     <button class="nav-item active" onclick="showSection('dashboard',this)"><b>⌂</b>Dashboard</button>
     <button class="nav-item" onclick="showSection('history',this)"><b>▤</b>History</button>
-    <button class="nav-item" onclick="showSection('reports',this)"><b>▥</b>Reports</button>
+    <button class="nav-item" onclick="window.location.href='report.html'"><b>▥</b>Reports</button>
     <button class="nav-item" onclick="showSection('settings',this)"><b>⚙</b>Settings</button>
 </nav>
 
@@ -338,49 +272,6 @@ try {
 } catch(e) {
     expenses = [];
 }
-
-/* TOP MENU */
-
-function toggleMenu(event) {
-    event.stopPropagation();
-    document.getElementById("menuDropdown").classList.toggle("show");
-}
-
-function openMyTasks() {
-    document.getElementById("menuDropdown").classList.remove("show");
-    window.location.href = "mytasks.html";
-}
-
-function openCalculator() {
-    document.getElementById("menuDropdown").classList.remove("show");
-    window.location.href = "Calculator.html";
-}
-
-function openNotepad() {
-    document.getElementById("menuDropdown").classList.remove("show");
-    window.location.href = "Notepad.html";
-}
-
-document.addEventListener("click", function() {
-    const menu = document.getElementById("menuDropdown");
-    if(menu) menu.classList.remove("show");
-});
-
-/* REQUIRE PIN AGAIN WHEN APP IS MINIMIZED */
-
-document.addEventListener("visibilitychange", function() {
-    const pin = localStorage.getItem("appPIN");
-
-    if(!pin) return;
-
-    if(document.hidden) {
-        sessionStorage.removeItem("appUnlocked");
-    } else {
-        if(sessionStorage.getItem("appUnlocked") !== "yes") {
-            window.location.replace("lock.html");
-        }
-    }
-});
 
 function dateKey(date) {
     const y = date.getFullYear();
@@ -593,7 +484,7 @@ function render() {
     });
 }
 
-/* PIN LOCK SETTINGS */
+/* APP SECURITY SETTINGS */
 
 function pinSettings() {
     const list = document.getElementById("expenseList");
@@ -607,83 +498,143 @@ function pinSettings() {
 
     const description = document.createElement("div");
     description.className = "overview-label";
-    description.textContent = "Protect your expense book with a 4-digit PIN.";
+    description.textContent =
+        "Protect your expense book with a 4-digit PIN.";
 
-    const status = document.createElement("div");
-    status.className = "pin-status";
-    status.id = "pinStatus";
-    status.textContent = localStorage.getItem("appPIN") ? "● App Lock is ON" : "○ App Lock is OFF";
+    const switchRow = document.createElement("div");
+    switchRow.className = "app-lock-row";
 
-    const enable = document.createElement("button");
-    enable.className = "pin-settings-button";
-    enable.textContent = "🔒 Enable / Change PIN";
-    enable.onclick = () => {
-        const oldPin = localStorage.getItem("appPIN");
+    const label = document.createElement("div");
+    label.className = "app-lock-label";
+    label.textContent = "App Lock";
 
-        if(oldPin) {
-            const entered = prompt("Enter your current 4-digit PIN:");
-            if(entered === null) return;
-            if(entered !== oldPin) {
-                alert("Incorrect PIN.");
-                return;
-            }
-        }
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "app-lock-switch";
+    toggle.setAttribute("aria-label","App Lock");
 
+    const passwordButton = document.createElement("button");
+    passwordButton.type = "button";
+    passwordButton.className = "password-action";
+
+    function isEnabled() {
+        return localStorage.getItem("appLockEnabled") !== "false";
+    }
+
+    function updateUI() {
+        const enabled = isEnabled();
+        const pin = localStorage.getItem("appPIN");
+
+        toggle.classList.toggle("enabled",enabled);
+        toggle.setAttribute("aria-pressed",String(enabled));
+
+        passwordButton.style.display = enabled ? "block" : "none";
+        passwordButton.textContent = pin ? "Change Password" : "New Password";
+    }
+
+    function createPIN() {
         const newPin = prompt("Enter a new 4-digit PIN:");
-        if(newPin === null) return;
+
+        if(newPin === null) return false;
 
         if(!/^\d{4}$/.test(newPin)) {
             alert("PIN must contain exactly 4 numbers.");
-            return;
+            return false;
         }
 
-        const confirmPin = prompt("Enter the new PIN again:");
+        const confirmPin = prompt("Confirm your new PIN:");
+
+        if(confirmPin === null) return false;
+
         if(confirmPin !== newPin) {
             alert("PINs do not match.");
-            return;
+            return false;
         }
 
         localStorage.setItem("appPIN",newPin);
+        localStorage.setItem("appLockEnabled","true");
         sessionStorage.setItem("appUnlocked","yes");
-        alert("App Lock PIN saved successfully.");
-        showSection("settings",document.querySelectorAll(".nav-item")[3]);
-    };
 
-    const disable = document.createElement("button");
-    disable.className = "pin-settings-button danger";
-    disable.textContent = "🔓 Disable App Lock";
-    disable.onclick = () => {
+        alert("PIN saved successfully.");
+        return true;
+    }
+
+    function changePIN() {
         const oldPin = localStorage.getItem("appPIN");
 
-        if(!oldPin) {
-            alert("App Lock is already OFF.");
-            return;
-        }
+        const entered = prompt("Enter your current 4-digit PIN:");
 
-        const entered = prompt("Enter your current 4-digit PIN to disable:");
-        if(entered === null) return;
+        if(entered === null) return false;
 
         if(entered !== oldPin) {
             alert("Incorrect PIN.");
-            return;
+            return false;
         }
 
-        if(!confirm("Are you sure you want to disable App Lock?")) return;
+        return createPIN();
+    }
 
-        localStorage.removeItem("appPIN");
-        sessionStorage.removeItem("appUnlocked");
-        alert("App Lock disabled.");
-        showSection("settings",document.querySelectorAll(".nav-item")[3]);
+    toggle.onclick = function() {
+        if(isEnabled()) {
+            const oldPin = localStorage.getItem("appPIN");
+
+            if(oldPin) {
+                const entered = prompt(
+                    "Enter your current PIN to disable App Lock:"
+                );
+
+                if(entered === null) return;
+
+                if(entered !== oldPin) {
+                    alert("Incorrect PIN.");
+                    return;
+                }
+            }
+
+            localStorage.setItem("appLockEnabled","false");
+            updateUI();
+
+        } else {
+            const oldPin = localStorage.getItem("appPIN");
+
+            if(oldPin) {
+                localStorage.setItem("appLockEnabled","true");
+                updateUI();
+            } else {
+                if(createPIN()) {
+                    updateUI();
+                } else {
+                    localStorage.setItem("appLockEnabled","false");
+                    updateUI();
+                }
+            }
+        }
     };
 
-    box.append(title,description,status,enable,disable);
+    passwordButton.onclick = function() {
+        if(!isEnabled()) return;
+
+        const pin = localStorage.getItem("appPIN");
+
+        if(pin) {
+            changePIN();
+        } else {
+            createPIN();
+        }
+
+        updateUI();
+    };
+
+    switchRow.append(label,toggle);
+    box.append(title,description,switchRow,passwordButton);
 
     const info = document.createElement("div");
     info.className = "overview-label";
-    info.textContent = "My Daily Expense Book • Data is stored on this device.";
+    info.textContent =
+        "My Daily Expense Book • Data is stored on this device.";
 
-    list.appendChild(box);
-    list.appendChild(info);
+    list.append(box,info);
+    updateUI();
 }
 
 function showSection(section, button) {
@@ -759,36 +710,8 @@ function showSection(section, button) {
     }
 
     else if(section === "reports") {
-        const now = new Date();
-        const currentMonth = dateKey(now).slice(0,7);
-
-        const monthly = expenses.filter(x =>
-            x.date && x.date.startsWith(currentMonth)
-        );
-
-        const total = monthly.reduce((s,x) => s + Number(x.amount),0);
-
-        const box = document.createElement("div");
-        box.className = "overview";
-
-        const title = document.createElement("div");
-        title.className = "overview-title";
-        title.textContent = "Monthly Summary";
-
-        const label = document.createElement("div");
-        label.className = "overview-label";
-        label.textContent = now.toLocaleDateString("en-US",{month:"long",year:"numeric"});
-
-        const amount = document.createElement("div");
-        amount.className = "overview-total";
-        amount.textContent = money(total);
-
-        const count = document.createElement("div");
-        count.className = "overview-label";
-        count.textContent = monthly.length + (monthly.length === 1 ? " Expense" : " Expenses");
-
-        box.append(title,label,amount,count);
-        list.appendChild(box);
+        window.location.href = "report.html";
+        return;
     }
 
     else if(section === "settings") {
@@ -797,32 +720,6 @@ function showSection(section, button) {
 }
 
 render();
-
-/* OPEN THE REQUESTED MAIN APP SECTION */
-const requestedSection = localStorage.getItem("openExpenseSection");
-
-if (
-    requestedSection === "dashboard" ||
-    requestedSection === "history" ||
-    requestedSection === "reports" ||
-    requestedSection === "settings"
-) {
-    localStorage.removeItem("openExpenseSection");
-
-    const navButtons = document.querySelectorAll(".nav-item");
-
-    const sectionIndex = {
-        dashboard: 0,
-        history: 1,
-        reports: 2,
-        settings: 3
-    };
-
-    showSection(
-        requestedSection,
-        navButtons[sectionIndex[requestedSection]]
-    );
-}
 </script>
 
 </body>
