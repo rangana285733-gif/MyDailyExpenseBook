@@ -1,43 +1,40 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Daily Expense Book</title>
+package com.mydaily.expensebook
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+import android.app.Activity
+import android.os.Bundle
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+
+class MainActivity : Activity() {
+
+    private lateinit var webView: WebView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        webView = WebView(this)
+
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
+
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+
+        setContentView(webView)
+
+        // Open Splash Screen
+        webView.loadUrl("file:///android_asset/splash.html")
+    }
+
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
+    }
 }
-
-html, body {
-    width: 100%;
-    height: 100%;
-    background: #003322;
-    overflow: hidden;
-}
-
-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-}
-</style>
-</head>
-
-<body>
-
-<img src="splash_screen.png" alt="My Daily Expense Book">
-
-<script>
-setTimeout(function() {
-    window.location.replace("index.html");
-}, 3000);
-</script>
-
-</body>
-</html>
