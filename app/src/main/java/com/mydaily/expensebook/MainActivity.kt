@@ -22,6 +22,7 @@ class MainActivity : Activity() {
         webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
 
         webView.webViewClient = WebViewClient()
+        webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
 
         setContentView(webView)
