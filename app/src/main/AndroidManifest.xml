@@ -1,10 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">  <application  
+    android:allowBackup="true"  
+    android:label="@string/app_name"  
+    android:icon="@drawable/my_app_icon"  
+    android:roundIcon="@drawable/my_app_icon"  
+    android:theme="@android:style/Theme.Material.Light.NoActionBar">  
 
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#00C853</item>
-        <item name="android:statusBarColor">#102820</item>
-        <item name="android:navigationBarColor">#102820</item>
-    </style>
-</resources>
+    <activity  
+        android:name="com.mydaily.expensebook.MainActivity"  
+        android:exported="true">  
+
+        <intent-filter>  
+            <action android:name="android.intent.action.MAIN" />  
+            <category android:name="android.intent.category.LAUNCHER" />  
+        </intent-filter>  
+
+    </activity>  
+
+</application>
+
+</manifest>
