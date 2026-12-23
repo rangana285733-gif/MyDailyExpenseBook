@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Daily Expense Book - Lock</title>
+
+<script>
+(function(){
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") || "normal";
+
+    const enabled = localStorage.getItem("appLockEnabled") !== "false";
+    const savedPIN = localStorage.getItem("appPIN");
+
+    if(!enabled && mode === "normal"){
+        window.location.replace("index.html");
+        return;
+    }
+
+    if(mode === "new" && savedPIN){
+        window.location.replace("index.html");
+        return;
+    }
+
+    if(mode === "change" && !savedPIN){
+        window.location.replace("lock.html?mode=new");
+        return;
+    }
+
+})();
+</script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    min-height:100vh;
+    min-height:100dvh;
+    font-family:Arial,sans-serif;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:#071b29;
+}
+
+.wallpaper{
+    position:fixed;
+    inset:-15px;
+    z-index:-2;
+    background:url("background.jpg") center/cover no-repeat;
+    filter:blur(9px) brightness(.48);
+    transform:scale(1.08);
+}
+
+.wallpaper::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,15,25,.35);
+}
+
+.red-overlay{
+    position:fixed;
+    inset:0;
+    z-index:5;
+    background:rgba(255,0,0,.55);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .12s;
+}
+
+.red-overlay.show{
+    opacity:1;
+}
+
+.lock-container{
+    width:100%;
+    max-width:360px;
+    padding:20px;
+    text-align:center;
+    position:relative;
+    z-index:2;
+}
+
+.lock-icon{
+    font-size:45px;
+    margin-bottom:17px;
+    filter:drop-shadow(0 4px 8px #0008);
+}
+
+.app-name{
+    font-size:23px;
+    font-weight:900;
+    color:white;
+    letter-spacing:.4px;
+    text-shadow:0 2px 8px #0009;
+}
+
+.subtitle{
+    font-size:12px;
+    color:white;
+    margin-top:12px;
+    letter-spacing:1px;
+}
+
+.pin-dots{
+    display:flex;
+    justify-content:center;
+    gap:19px;
+    margin:30px 0 15px;
+}
+
+.pin-dot{
+    width:15px;
+    height:15px;
+    border:1.8px solid white;
+    border-radius:50%;
+    background:transparent;
+    transition:background .15s,transform .15s;
+}
+
+.pin-dot.filled{
+    background:white;
+    transform:scale(1.12);
+}
+
+.error-message{
+    height:20px;
+    font-size:12px;
+    color:white;
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+.number-pad{
+    width:260px;
+    max-width:100%;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px 15px;
+}
+
+.number{
+    width:67px;
+    height:67px;
+    border-radius:50%;
+    border:1px solid #ffffff65;
+    background:rgba(255,255,255,.14);
+    color:white;
+    font-size:25px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+    backdrop-filter:blur(5px);
+    box-shadow:0 4px 12px #0004;
+    cursor:pointer;
+    transition:background .12s,transform .12s;
+}
+
+.number:active,
+.number.active{
+    background:rgba(255,255,255,.42);
+    transform:scale(.92);
+}
+
+.number.empty{
+    visibility:hidden;
+}
+
+.number.delete{
+    font-size:23px;
+    background:transparent;
+    border-color:transparent;
+}
+
+.bottom-text{
+    margin-top:25px;
+    font-size:11px;
+    color:white;
+    letter-spacing:1px;
+    opacity:.9;
+}
+
+.lock-container.shake{
+    animation:shake .4s ease;
+}
+
+@keyframes shake{
+    0%,100%{transform:translateX(0)}
+    15%,45%,75%{transform:translateX(-12px)}
+    30%,60%,90%{transform:translateX(12px)}
+}
+
+body.error .wallpaper{
+    filter:blur(9px) brightness(.35);
+}
+
+@media(max-height:650px){
+    .lock-container{transform:scale(.85)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wallpaper"></div>
+<div class="red-overlay" id="redOverlay"></div>
+
+<div class="lock-container" id="lockContainer">
+
+    <div class="lock-icon" id="lockIcon">🔐</div>
+
+    <div class="app-name">
+        My Daily Expense Book
+    </div>
+
+    <div class="subtitle" id="subtitle">
+        Enter Passcode
+    </div>
+
+    <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <div class="number-pad" id="numberPad">
+
+        <button type="button" class="number" data-number="1">1</button>
+        <button type="button" class="number" data-number="2">2</button>
+        <button type="button" class="number" data-number="3">3</button>
+
+        <button type="button" class="number" data-number="4">4</button>
+        <button type="button" class="number" data-number="5">5</button>
+        <button type="button" class="number" data-number="6">6</button>
+
+        <button type="button" class="number" data-number="7">7</button>
+        <button type="button" class="number" data-number="8">8</button>
+        <button type="button" class="number" data-number="9">9</button>
+
+        <button type="button" class="number empty"></button>
+        <button type="button" class="number" data-number="0">0</button>
+        <button type="button" class="number delete" id="deleteButton">⌫</button>
+
+    </div>
+
+    <div class="bottom-text">
+        LINOD TECH
+    </div>
+
+</div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const mode = params.get("mode") || "normal";
+
+let enteredPIN = "";
+let firstPIN = "";
+let stage = "";
+let isChecking = false;
+
+const lockContainer = document.getElementById("lockContainer");
+const subtitle = document.getElementById("subtitle");
+const errorMessage = document.getElementById("errorMessage");
+const redOverlay = document.getElementById("redOverlay");
+const dots = document.querySelectorAll(".pin-dot");
+const numberPad = document.getElementById("numberPad");
+const pinDots = document.getElementById("pinDots");
+const lockIcon = document.getElementById("lockIcon");
+
+function updateDots(){
+
+    dots.forEach((dot,index)=>{
+        dot.classList.toggle("filled",index < enteredPIN.length);
+    });
+
+}
+
+function clearPIN(){
+
+    enteredPIN = "";
+    updateDots();
+
+}
+
+function setSubtitle(text){
+
+    subtitle.textContent = text;
+
+}
+
+function showError(message){
+
+    errorMessage.textContent = message;
+
+    lockContainer.classList.remove("shake");
+    redOverlay.classList.add("show");
+    document.body.classList.add("error");
+
+    void lockContainer.offsetWidth;
+
+    lockContainer.classList.add("shake");
+
+    setTimeout(()=>{
+
+        redOverlay.classList.remove("show");
+        document.body.classList.remove("error");
+        lockContainer.classList.remove("shake");
+
+    },550);
+
+}
+
+function initializeLock(){
+
+    const savedPIN = localStorage.getItem("appPIN");
+
+    if(mode === "new"){
+
+        if(savedPIN){
+            window.location.replace("index.html");
+            return;
+        }
+
+        stage = "new";
+        setSubtitle("Create Your 4-Digit PIN");
+
+    }else if(mode === "change"){
+
+        if(!savedPIN){
+            window.location.replace("lock.html?mode=new");
+            return;
+        }
+
+        stage = "current";
+        setSubtitle("Enter Current Passcode");
+
+    }else{
+
+        if(!savedPIN){
+
+            stage = "new";
+            setSubtitle("Create Your 4-Digit PIN");
+
+        }else{
+
+            stage = "unlock";
+            setSubtitle("Enter Passcode");
+
+        }
+
+    }
+
+}
+
+function addNumber(number){
+
+    if(isChecking || enteredPIN.length >= 4) return;
+
+    enteredPIN += number;
+
+    updateDots();
+    errorMessage.textContent = "";
+
+    if(enteredPIN.length === 4){
+
+        isChecking = true;
+
+        setTimeout(checkPIN,150);
+
+    }
+
+}
+
+function deleteNumber(){
+
+    if(isChecking) return;
+
+    enteredPIN = enteredPIN.slice(0,-1);
+
+    updateDots();
+    errorMessage.textContent = "";
+
+}
+
+function checkPIN(){
+
+    const currentPIN = localStorage.getItem("appPIN");
+
+    // NORMAL UNLOCK
+
+    if(stage === "unlock"){
+
+        if(enteredPIN === currentPIN){
+
+            unlockApp();
+
+        }else{
+
+            showError("Incorrect Passcode");
+            clearPIN();
+            isChecking = false;
+
+        }
+
+        return;
+    }
+
+    // VERIFY CURRENT PASSWORD
+
+    if(stage === "current"){
+
+        if(enteredPIN === currentPIN){
+
+            clearPIN();
+
+            stage = "new";
+            setSubtitle("Create Your New PIN");
+
+            isChecking = false;
+
+        }else{
+
+            showError("Incorrect Current Passcode");
+            clearPIN();
+            isChecking = false;
+
+        }
+
+        return;
+    }
+
+    // CREATE NEW PASSWORD
+
+    if(stage === "new"){
+
+        firstPIN = enteredPIN;
+
+        clearPIN();
+
+        stage = "confirm";
+        setSubtitle("Confirm Your PIN");
+
+        isChecking = false;
+
+        return;
+    }
+
+    // CONFIRM NEW PASSWORD
+
+    if(stage === "confirm"){
+
+        if(enteredPIN === firstPIN){
+
+            saveNewPIN(enteredPIN);
+
+        }else{
+
+            firstPIN = "";
+            clearPIN();
+
+            stage = "new";
+
+            showError("PINs do not match!");
+
+            setTimeout(()=>{
+
+                setSubtitle("Create Your 4-Digit PIN");
+
+                isChecking = false;
+
+            },550);
+
+        }
+
+    }
+
+}
+
+function saveNewPIN(pin){
+
+    localStorage.setItem("appPIN",pin);
+
+    // First setup enables the app lock.
+    // Changing a PIN preserves the existing ON/OFF setting.
+    if(mode === "new" || mode === "normal"){
+
+        localStorage.setItem("appLockEnabled","true");
+
+    }
+
+    sessionStorage.setItem("appUnlocked","yes");
+
+    showSuccess("Password Saved","✅");
+
+}
+
+function unlockApp(){
+
+    sessionStorage.setItem("appUnlocked","yes");
+
+    showSuccess("Unlocked","🔓");
+
+}
+
+function showSuccess(message,icon){
+
+    errorMessage.textContent = "";
+    setSubtitle(message);
+
+    lockIcon.textContent = icon;
+
+    numberPad.style.display = "none";
+    pinDots.style.display = "none";
+
+    setTimeout(()=>{
+
+        window.location.replace("index.html");
+
+    },600);
+
+}
+
+// NUMBER BUTTONS
+
+document.querySelectorAll("[data-number]").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        button.classList.add("active");
+
+        setTimeout(()=>{
+            button.classList.remove("active");
+        },150);
+
+        addNumber(button.dataset.number);
+
+    });
+
+});
+
+// DELETE BUTTON
+
+document.getElementById("deleteButton")
+.addEventListener("click",deleteNumber);
+
+// PHONE KEYBOARD SUPPORT
+
+document.addEventListener("keydown",event=>{
+
+    if(/^[0-9]$/.test(event.key)){
+
+        addNumber(event.key);
+
+    }else if(event.key === "Backspace"){
+
+        deleteNumber();
+
+    }
+
+});
+
+// START
+
+initializeLock();
+
+</script>
+
+</body>
+</html>
